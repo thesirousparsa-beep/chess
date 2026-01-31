@@ -1,0 +1,105 @@
+import React,{ useState } from "react";
+import { Chess } from "chess.js";
+import { motion } from "framer-motion";
+
+/** Anime-style chess piece images */
+const PIECE_IMAGES = {
+  w: {
+    p: "/sprites/anime_cc0/white_pawn.png",
+    r: "/sprites/anime_cc0/white_rook.png",
+    n: "/sprites/anime_cc0/white_knight.png",
+    b: "/sprites/anime_cc0/white_bishop.png",
+    q: "/sprites/anime_cc0/white_queen.png",
+    k: "/sprites/anime_cc0/white_king.png",
+  },
+  b: {
+    p: "/sprites/anime_cc0/black_pawn.png",
+    r: "/sprites/anime_cc0/black_rook.png",
+    n: "/sprites/anime_cc0/black_knight.png",
+    b: "/sprites/anime_cc0/black_bishop.png",
+    q: "/sprites/anime_cc0/black_queen.png",
+    k: "/sprites/anime_cc0/black_king.png",
+  },
+};
+
+// Anime-style board colors
+const BOARD_THEMES = {
+  light: "bg-gradient-to-br from-pink-200 to-purple-200",
+  dark: "bg-gradient-to-br from-indigo-700 to-purple-900",
+};
+
+export default function AnimeChess() {
+  const [game, setGame] = useState(() => new Chess());
+  const [selected, setSelected] = useState(null);
+
+  function onSquareClick(square) {
+    if (selected === square) {
+      setSelected(null);
+      return;
+    }
+
+    if (selected) {
+      try {
+        const move = game.move({
+          from: selected,
+          to: square,
+          promotion: "q",
+        });
+
+        if (move) {
+          setGame(new Chess(game.fen()));
+        }
+      } catch {
+        // ignore invalid moves
+      } finally {
+        setSelected(null);
+      }
+    } else {
+      const piece = game.get(square);
+      if (piece && piece.color === game.turn()) {
+        setSelected(square);
+      }
+    }
+  }
+
+  function renderSquare(file, rank) {
+    const square = `${file}${rank}`;
+    const piece = game.get(square);
+    const isLight = (file.charCodeAt(0) + rank) % 2 === 0;
+
+    return (
+      <div
+        key={square}
+        onClick={() => onSquareClick(square)}
+        className={`w-16 h-16 flex items-center justify-center cursor-pointer
+        ${isLight ? BOARD_THEMES.light : BOARD_THEMES.dark}
+        ${selected === square ? "ring-4 ring-yellow-400" : ""}`}
+      >
+        {piece && (
+          <motion.img
+            layoutId={square}
+            src={PIECE_IMAGES[piece.color][piece.type]}
+            alt="chess piece"
+            className="w-12 h-12 select-none"
+            draggable={false}
+            initial={{ scale: 0.8 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 300 }}
+          />
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-900 via-black to-indigo-900 flex flex-col items-center justify-center p-6">
+      <h1 className="text-3xl font-bold text-white mb-2">
+        Anime-Style Chess
+      </h1>
+
+      <p className="text-gray-300 mb-4">
+        Original CC0 Anime Sprites Fully Legal
+      </p>
+
+      <div className="grid grid-cols-8 border-4 border-pink-400 rounded-2xl shadow-2xl overflow-hidden">
+
